@@ -8,3 +8,4 @@ ksni = { version = "0.3", features = ["blocking"] }
 gtk4 = "0.10"
 sysinfo = "0.38"
 cairo-rs = { version = "0.21", features = ["v1_16"] }
+png = "0.17"

@@ -44,7 +44,7 @@ fn main() {
     let state_for_refresh = state.clone();
     glib::timeout_add_local(std::time::Duration::from_secs(1), move || {
         popup.refresh(&state_for_refresh);
-        tray_handle.update(|_| {});
+        tray_handle.update(|tray| tray.icon_flip = !tray.icon_flip);
         glib::ControlFlow::Continue
     });
 
