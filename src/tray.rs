@@ -6,9 +6,9 @@ use ksni::blocking::TrayMethods;
 use crate::shared::SharedStateRef;
 use crate::sparkline;
 
-const ICON_WIDTH: u32 = 66;
+const SECTION_WIDTH: u32 = 66;
 const ICON_HEIGHT: u32 = 22;
-const ICON_NAME: &str = "cpu-monitor-sparkline";
+const ICON_NAME: &str = "cpu-monitor-tray";
 
 #[derive(Debug, Clone)]
 pub enum TrayAction {
@@ -48,18 +48,21 @@ impl ksni::Tray for CpuTray {
     }
 
     fn icon_name(&self) -> String {
-        // Write current sparkline PNG on each call
-        let history: Vec<f32> = if let Ok(locked) = self.state.lock() {
-            locked.cpu_history.iter().copied().collect()
+        let (history, mem_frac) = if let Ok(locked) = self.state.lock() {
+            let hist: Vec<f32> = locked.cpu_history.iter().copied().collect();
+            let mf = locked.latest_memory.as_ref()
+                .map(|m| m.usage_fraction() as f32)
+                .unwrap_or(0.0);
+            (hist, mf)
         } else {
-            vec![]
+            (vec![], 0.0)
         };
 
         // Alternate between two filenames to bust the appindicator icon cache
         let suffix = if self.icon_flip { "a" } else { "b" };
         let name = format!("{ICON_NAME}-{suffix}");
         let png_path = self.icon_dir.join(format!("{name}.png"));
-        sparkline::render_to_png(&history, ICON_WIDTH, ICON_HEIGHT, &png_path);
+        sparkline::render_tray_icon(&history, mem_frac, SECTION_WIDTH, ICON_HEIGHT, &png_path);
 
         name
     }
