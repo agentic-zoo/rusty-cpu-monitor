@@ -1,4 +1,5 @@
 mod monitor;
+mod process_categories;
 mod shared;
 mod sparkline;
 mod tray;

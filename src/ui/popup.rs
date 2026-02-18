@@ -5,7 +5,7 @@ use gtk4::prelude::*;
 use gtk4::{Box as GtkBox, DrawingArea, Label, Orientation, Separator, Window};
 
 use crate::shared::{SharedStateRef, UiSnapshot};
-use crate::ui::{core_bars, cpu_graph, memory_gauge};
+use crate::ui::{core_bars, cpu_graph, memory_breakdown, memory_gauge};
 
 pub struct PopupWindow {
     pub window: Window,
@@ -13,6 +13,7 @@ pub struct PopupWindow {
     cpu_graph_area: DrawingArea,
     core_bars_area: DrawingArea,
     memory_gauge_area: DrawingArea,
+    memory_breakdown_area: DrawingArea,
     header_label: Label,
 }
 
@@ -21,7 +22,7 @@ impl PopupWindow {
         let window = Window::builder()
             .title("CPU Monitor")
             .default_width(500)
-            .default_height(620)
+            .default_height(920)
             .resizable(true)
             .build();
 
@@ -74,7 +75,24 @@ impl PopupWindow {
         memory_gauge::setup_draw(&memory_gauge_area, snapshot.clone());
         vbox.append(&memory_gauge_area);
 
-        window.set_child(Some(&vbox));
+        vbox.append(&Separator::new(Orientation::Horizontal));
+
+        // Memory by application section
+        let breakdown_label = Label::new(Some("Memory by Application"));
+        breakdown_label.set_halign(gtk4::Align::Start);
+        breakdown_label.add_css_class("heading");
+        vbox.append(&breakdown_label);
+
+        let memory_breakdown_area = DrawingArea::new();
+        memory_breakdown::setup_draw(&memory_breakdown_area, snapshot.clone());
+        vbox.append(&memory_breakdown_area);
+
+        // Wrap in ScrolledWindow for vertical scrolling
+        let scrolled = gtk4::ScrolledWindow::new();
+        scrolled.set_child(Some(&vbox));
+        scrolled.set_vexpand(true);
+        scrolled.set_policy(gtk4::PolicyType::Never, gtk4::PolicyType::Automatic);
+        window.set_child(Some(&scrolled));
 
         // Hide on close instead of destroy
         window.connect_close_request(|win| {
@@ -93,6 +111,7 @@ impl PopupWindow {
             cpu_graph_area,
             core_bars_area,
             memory_gauge_area,
+            memory_breakdown_area,
             header_label,
         }
     }
@@ -109,5 +128,6 @@ impl PopupWindow {
         self.cpu_graph_area.queue_draw();
         self.core_bars_area.queue_draw();
         self.memory_gauge_area.queue_draw();
+        self.memory_breakdown_area.queue_draw();
     }
 }

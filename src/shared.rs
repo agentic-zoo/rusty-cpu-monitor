@@ -1,6 +1,8 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
+use crate::process_categories::ProcessMemoryBreakdown;
+
 #[derive(Clone, Debug)]
 pub struct CpuReading {
     pub global_usage: f32,
@@ -27,6 +29,7 @@ pub struct SharedState {
     pub cpu_history: VecDeque<f32>,
     pub latest_cpu: Option<CpuReading>,
     pub latest_memory: Option<MemoryReading>,
+    pub latest_process_breakdown: Option<ProcessMemoryBreakdown>,
     pub num_physical_cores: usize,
     pub num_logical_cores: usize,
     pub history_length: usize,
@@ -39,6 +42,7 @@ impl SharedState {
             cpu_history: VecDeque::with_capacity(history_length),
             latest_cpu: None,
             latest_memory: None,
+            latest_process_breakdown: None,
             num_physical_cores,
             num_logical_cores,
             history_length,
@@ -66,6 +70,7 @@ pub struct UiSnapshot {
     pub cpu_history: Vec<f32>,
     pub latest_cpu: Option<CpuReading>,
     pub latest_memory: Option<MemoryReading>,
+    pub latest_process_breakdown: Option<ProcessMemoryBreakdown>,
     pub num_physical_cores: usize,
     pub num_logical_cores: usize,
     pub history_length: usize,
@@ -77,6 +82,7 @@ impl UiSnapshot {
             cpu_history: state.cpu_history.iter().copied().collect(),
             latest_cpu: state.latest_cpu.clone(),
             latest_memory: state.latest_memory.clone(),
+            latest_process_breakdown: state.latest_process_breakdown.clone(),
             num_physical_cores: state.num_physical_cores,
             num_logical_cores: state.num_logical_cores,
             history_length: state.history_length,
@@ -88,6 +94,7 @@ impl UiSnapshot {
             cpu_history: Vec::new(),
             latest_cpu: None,
             latest_memory: None,
+            latest_process_breakdown: None,
             num_physical_cores: 0,
             num_logical_cores: 0,
             history_length: 60,
