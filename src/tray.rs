@@ -48,21 +48,22 @@ impl ksni::Tray for CpuTray {
     }
 
     fn icon_name(&self) -> String {
-        let (history, mem_frac) = if let Ok(locked) = self.state.lock() {
+        let (history, mem_frac, pkg_temp) = if let Ok(locked) = self.state.lock() {
             let hist: Vec<f32> = locked.cpu_history.iter().copied().collect();
             let mf = locked.latest_memory.as_ref()
                 .map(|m| m.usage_fraction() as f32)
                 .unwrap_or(0.0);
-            (hist, mf)
+            let pt = locked.latest_temps.as_ref()
+                .and_then(|t| t.package_temp);
+            (hist, mf, pt)
         } else {
-            (vec![], 0.0)
+            (vec![], 0.0, None)
         };
 
-        // Alternate between two filenames to bust the appindicator icon cache
         let suffix = if self.icon_flip { "a" } else { "b" };
         let name = format!("{ICON_NAME}-{suffix}");
         let png_path = self.icon_dir.join(format!("{name}.png"));
-        sparkline::render_tray_icon(&history, mem_frac, SECTION_WIDTH, ICON_HEIGHT, &png_path);
+        sparkline::render_tray_icon(&history, mem_frac, pkg_temp, SECTION_WIDTH, ICON_HEIGHT, &png_path);
 
         name
     }
