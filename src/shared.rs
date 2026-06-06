@@ -13,6 +13,28 @@ pub struct MemoryReading {
     pub total_bytes: u64,
 }
 
+#[derive(Clone, Debug)]
+pub struct ProcessMemEntry {
+    pub comm: String,
+    pub pid: u32,
+    pub pss_bytes: u64,
+    pub rss_bytes: u64,
+    pub used_pss: bool,
+}
+
+#[derive(Clone, Debug)]
+pub struct ProcessGroup {
+    pub comm: String,
+    pub total_pss: u64,
+    pub processes: Vec<ProcessMemEntry>,
+}
+
+#[derive(Clone, Debug)]
+pub struct ProcessMemReading {
+    pub groups: Vec<ProcessGroup>,
+    pub total_sampled_pss: u64,
+}
+
 impl MemoryReading {
     pub fn usage_fraction(&self) -> f64 {
         if self.total_bytes == 0 {
@@ -35,6 +57,7 @@ pub struct SharedState {
     pub latest_cpu: Option<CpuReading>,
     pub latest_memory: Option<MemoryReading>,
     pub latest_temps: Option<TemperatureReading>,
+    pub latest_process_mem: Option<ProcessMemReading>,
     pub num_physical_cores: usize,
     pub num_logical_cores: usize,
     pub history_length: usize,
@@ -48,6 +71,7 @@ impl SharedState {
             latest_cpu: None,
             latest_memory: None,
             latest_temps: None,
+            latest_process_mem: None,
             num_physical_cores,
             num_logical_cores,
             history_length,
@@ -76,6 +100,7 @@ pub struct UiSnapshot {
     pub latest_cpu: Option<CpuReading>,
     pub latest_memory: Option<MemoryReading>,
     pub latest_temps: Option<TemperatureReading>,
+    pub latest_process_mem: Option<ProcessMemReading>,
     pub num_physical_cores: usize,
     pub num_logical_cores: usize,
     pub history_length: usize,
@@ -88,6 +113,7 @@ impl UiSnapshot {
             latest_cpu: state.latest_cpu.clone(),
             latest_memory: state.latest_memory.clone(),
             latest_temps: state.latest_temps.clone(),
+            latest_process_mem: state.latest_process_mem.clone(),
             num_physical_cores: state.num_physical_cores,
             num_logical_cores: state.num_logical_cores,
             history_length: state.history_length,
@@ -100,6 +126,7 @@ impl UiSnapshot {
             latest_cpu: None,
             latest_memory: None,
             latest_temps: None,
+            latest_process_mem: None,
             num_physical_cores: 0,
             num_logical_cores: 0,
             history_length: 60,
