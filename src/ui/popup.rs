@@ -5,7 +5,7 @@ use gtk4::prelude::*;
 use gtk4::{Box as GtkBox, DrawingArea, Label, Orientation, Separator, Window};
 
 use crate::shared::{SharedStateRef, UiSnapshot};
-use crate::ui::{core_bars, cpu_graph, memory_gauge};
+use crate::ui::{core_bars, cpu_graph, memory_gauge, process_mem};
 
 pub struct PopupWindow {
     pub window: Window,
@@ -13,6 +13,7 @@ pub struct PopupWindow {
     cpu_graph_area: DrawingArea,
     core_bars_area: DrawingArea,
     memory_gauge_area: DrawingArea,
+    process_mem_area: DrawingArea,
     header_label: Label,
 }
 
@@ -21,7 +22,7 @@ impl PopupWindow {
         let window = Window::builder()
             .title("CPU Monitor")
             .default_width(500)
-            .default_height(620)
+            .default_height(820)
             .resizable(true)
             .build();
 
@@ -74,6 +75,18 @@ impl PopupWindow {
         memory_gauge::setup_draw(&memory_gauge_area, snapshot.clone());
         vbox.append(&memory_gauge_area);
 
+        vbox.append(&Separator::new(Orientation::Horizontal));
+
+        // Process memory section
+        let proc_mem_label = Label::new(Some("Process Memory (PSS)"));
+        proc_mem_label.set_halign(gtk4::Align::Start);
+        proc_mem_label.add_css_class("heading");
+        vbox.append(&proc_mem_label);
+
+        let process_mem_area = DrawingArea::new();
+        process_mem::setup_draw(&process_mem_area, snapshot.clone());
+        vbox.append(&process_mem_area);
+
         window.set_child(Some(&vbox));
 
         // Hide on close instead of destroy
@@ -93,6 +106,7 @@ impl PopupWindow {
             cpu_graph_area,
             core_bars_area,
             memory_gauge_area,
+            process_mem_area,
             header_label,
         }
     }
@@ -109,5 +123,6 @@ impl PopupWindow {
         self.cpu_graph_area.queue_draw();
         self.core_bars_area.queue_draw();
         self.memory_gauge_area.queue_draw();
+        self.process_mem_area.queue_draw();
     }
 }
